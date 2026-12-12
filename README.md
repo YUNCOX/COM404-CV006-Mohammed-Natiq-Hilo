@@ -10,7 +10,7 @@ The metric is top-1 accuracy on the 400 held-out images of DTD split 1.
 **Result** · The multi-scale 2 × 2 grid achieved **64.00%** test accuracy
 (256/400), up 6.25 percentage points from the single-radius global baseline.
 
-[Two-page report](report/report.pdf) · [Run the experiment](#reproduce-the-experiment) ·
+[Two-page PDF](report/report.pdf) · [Word report](report/report.docx) · [Run the experiment](#reproduce-the-experiment) ·
 [Full results](#results) · [Single-image demo](#single-image-demo)
 
 ![True labels and predictions for the three strongest classes and two honeycomb errors](results/examples.png)
@@ -55,9 +55,12 @@ If you already have the archive, place it at `data/dtd-r1.0.1.tar.gz` before run
 
 ## Method
 
+CV-006 draws on COM404 lectures 7, 9 and 11. Local binary patterns turn pixels
+into texture features, PCA reduces their dimension, and the SVM assigns a label.
+
 1. [Prepare the images](src/prepare_data.py). Verify 40 examples per class per set
-   and reject duplicate paths. Convert to grayscale, resize the short side to 256
-   pixels using bilinear interpolation and centre-crop to 256 × 256.
+   and reject duplicate paths. Convert to grayscale and resize the largest centred
+   square to 256 × 256 pixels using bilinear interpolation.
 2. [Compute LBP](src/features.py). Compare a pixel with eight neighbours on each of
    three circles of radius 1, 2 and 3 pixels. Ignore a border of width R. The
    `nri_uniform` (u2) mapping preserves orientation, which can help distinguish
@@ -68,7 +71,7 @@ If you already have the archive, place it at `data/dtd-r1.0.1.tar.gz` before run
    regions and radii. The vector length is **59 × regions × radii**. Global R = 1
    is the baseline. Testing every single radius makes the effect of combining them visible.
 4. [Train and validate](src/train.py). Each [pipeline](src/model.py) fits PCA
-   retaining 95% of training variance, then an RBF SVM with `gamma="scale"`.
+   retaining at least 95% of training variance, then an RBF SVM with `gamma="scale"`.
    Select C from 1, 10 and 100 by validation accuracy, preferring lower C on ties.
    Select the descriptor on validation accuracy, preferring shorter vectors and
    then the first radius in the listed order. The seed is 404. PCA uses full SVD.
@@ -82,8 +85,8 @@ They work without the dataset.
 ## Results
 
 The two layouts use the same grayscale inputs, neighbour count, PCA variance
-threshold and SVM search. Length counts the LBP bins before PCA. PCs counts the
-components left after refitting on 800 images.
+threshold and SVM search. Length counts the LBP bins before PCA. The PCs column
+gives the number of components left after refitting on 800 images.
 
 | Layout | Radii (px) | Length | PCs | C | Validation | Correct / 400 | Test |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -99,9 +102,9 @@ components left after refitting on 800 images.
 ![Test accuracy at each radius and with all three combined](results/accuracy.png)
 
 Keeping four regions added eight correct predictions over the global multi-scale
-histogram. Combining the three radii added four correct predictions over the R = 2
-grid while tripling the input length. A single split leaves uncertainty about how
-often such a small gain would recur.
+histogram. Compared with the R = 2 grid, the multi-scale grid corrected 22 errors
+but missed 18 photos that R = 2 got right. The net gain was four correct predictions
+for a threefold increase in descriptor length. Another split could change this ranking.
 
 **Class recall.** Cracked, knitted and zigzagged tied at 30/40 (75%). The model
 recognised 15/40 honeycombed photos (37.5%). It called nine *bubbly* and four
@@ -113,6 +116,26 @@ The [validation sweep](results/validation.csv) records all 24 fits. The
 [metrics](results/metrics.csv) can be checked against [individual predictions](results/predictions.csv).
 The [per-class counts](results/per_class.csv), [confusion table](results/confusion.csv)
 and [example filenames](results/examples.csv) refer to the validation-selected grid.
+
+### How much do similar photographs matter?
+
+All 1,200 model inputs have distinct pixel hashes. Some photographs still look
+almost identical at a smaller size. For example, the bee on a honeycomb in
+`honeycombed_0136.jpg` also appears at a different resolution in
+`honeycombed_0126.jpg`.
+
+To repeat the extra check after preparing the images, run
+`.\.venv\Scripts\python.exe -m src.check_overlap`. It compares 64 × 64 grayscale
+previews of the full photos using Pearson correlation. At a threshold of 0.98,
+[nine pairs](results/overlap.csv) span different sets. A high correlation can also
+occur for two distinct regular patterns, so this is a sensitivity check.
+
+The check keeps training intact, excludes three validation photos that matched
+training, and sets aside five test photos that matched training or validation.
+Repeating model selection on 397 validation images still picked the multi-scale
+grid with C = 100. After refitting on 797 images it scored **251/395 (63.54%)**.
+The [separate results](results/sensitivity.csv) leave the official split 1
+comparison above unchanged.
 
 ## Single-image demo
 
@@ -129,7 +152,7 @@ replace the path. The classifier must choose one of the ten labels even for a
 photo outside these categories. It refits from local training and validation
 features each time, so no model download is needed.
 
-## Sources and assistance
+## Sources
 
 - M. Cimpoi, S. Maji, I. Kokkinos, S. Mohamed and A. Vedaldi.
   [Describing Textures in the Wild](https://www.robots.ox.ac.uk/~vgg/data/dtd/), CVPR 2014.
@@ -140,5 +163,4 @@ features each time, so no model download is needed.
   [scikit-learn PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html)
   and [SVC](https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVC.html)
   provide the numerical implementations.
-- OpenAI Codex assisted with experimental design, programming, testing, interpreting
-  the measured results, figures and writing the documentation and report.
+- [Project acknowledgement, page 2 of the report](report/report.pdf#page=2).
