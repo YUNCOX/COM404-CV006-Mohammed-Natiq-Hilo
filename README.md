@@ -163,4 +163,5 @@ features each time, so no model download is needed.
   [scikit-learn PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html)
   and [SVC](https://scikit-learn.org/stable/modules/generated/sklearn.svm.SVC.html)
   provide the numerical implementations.
-- [Project acknowledgement, page 2 of the report](report/report.pdf#page=2).
+- **AI assistance.** I used [OpenAI Codex](https://openai.com/codex/) to help
+  implement and test the code, check the experimental results and prepare the project materials.
