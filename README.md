@@ -1,6 +1,6 @@
 # Describable textures with multi-scale LBP
 
-**Mohammed Natiq Hilo** · CV-006 · COM404 Computer Vision · Morning study  
+**Mohammed Natiq Hilo** · CV-006 · COM404 Computer Vision · Morning study<br>
 Al-Farabi University · Department of Computer Engineering · 2026–2027
 
 An image search tool needs words like *cracked*, *dotted* and *striped* to index photos.
@@ -15,10 +15,55 @@ contains 5,640 photographs across 47 classes. This project uses 1,200 images, wi
 `train1.txt`, `val1.txt` and `test1.txt` lists. The chosen labels cover regular patterns,
 irregular surfaces and directional textures.
 
-| | | | | |
-|---|---|---|---|---|
-| bubbly | chequered | cracked | dotted | fibrous |
-| honeycombed | knitted | marbled | striped | zigzagged |
+The classes are **bubbly**, **chequered**, **cracked**, **dotted**, **fibrous**,
+**honeycombed**, **knitted**, **marbled**, **striped** and **zigzagged**.
+
+## Reproduce the experiment
+
+Use Git and Python 3.12. From PowerShell in a new directory, run
+
+```powershell
+git clone https://github.com/YUNCOX/COM404-CV006-Mohammed-Natiq-Hilo.git
+cd COM404-CV006-Mohammed-Natiq-Hilo
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m data.download
+.\.venv\Scripts\python.exe -m src.prepare_data
+.\.venv\Scripts\python.exe -m src.train
+.\.venv\Scripts\python.exe -m src.evaluate
+```
+
+On Linux or macOS, use `python3.12 -m venv .venv` and replace
+`.\.venv\Scripts\python.exe` with `.venv/bin/python`. Run commands from the repository root.
+The downloader verifies the 625 MB Oxford archive and extracts the required images and lists.
+If you already have the archive, place it at `data/dtd-r1.0.1.tar.gz` before running
+`data.download`. The archive, extracted files and local feature cache are ignored by Git.
+
+## Method
+
+1. [Prepare the images](src/prepare_data.py). Verify 40 examples per class per set
+   and reject duplicate paths. Convert to grayscale, resize the short side to 256
+   pixels using bilinear interpolation and centre-crop to 256 × 256.
+2. [Compute LBP](src/features.py). Compare a pixel with eight neighbours on each of
+   three circles of radius 1, 2 and 3 pixels. Ignore a border of width R. The
+   `nri_uniform` (u2) mapping preserves orientation, which can help distinguish
+   directional patterns. There are 8 × 7 runs of consecutive ones, two constant
+   codes and one shared bin for all other codes, giving **59 bins**.
+3. Count codes over the full valid map or separately over four quadrants in reading
+   order. Take square roots of relative frequencies per region. Concatenate across
+   regions and radii. The vector length is **59 × regions × radii**. Global R = 1
+   is the baseline. Testing every single radius makes the effect of combining them visible.
+4. [Train and validate](src/train.py). Each [pipeline](src/model.py) fits PCA
+   retaining 95% of training variance, then an RBF SVM with `gamma="scale"`.
+   Select C from 1, 10 and 100 by validation accuracy, preferring lower C on ties.
+   Select the descriptor on validation accuracy, preferring shorter vectors and
+   then the first radius in the listed order. The seed is 404. PCA uses full SVD.
+5. [Evaluate](src/evaluate.py). Refit each chosen configuration, including PCA,
+   on training plus validation (800 photos). Score all eight on the same 400 test
+   images. Only the validation choice determines the model used for example predictions.
+
+Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` for the unit tests.
+They work without the dataset.
 
 ## Sources and assistance
 
