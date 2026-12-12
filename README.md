@@ -7,6 +7,14 @@ An image search tool needs words like *cracked*, *polka-dotted* and *striped* to
 This experiment predicts one of ten texture labels from a grayscale image.
 The metric is top-1 accuracy on the 400 held-out images of DTD split 1.
 
+**Result** · The multi-scale 2 × 2 grid achieved **64.00%** test accuracy
+(256/400), up 6.25 percentage points from the single-radius global baseline.
+
+[Two-page report](report/report.pdf) · [Run the experiment](#reproduce-the-experiment) ·
+[Full results](#results) · [Single-image demo](#single-image-demo)
+
+![True labels and predictions for the three strongest classes and two honeycomb errors](results/examples.png)
+
 ## Data
 
 The [Describable Textures Dataset (DTD)](https://www.robots.ox.ac.uk/~vgg/data/dtd/)
@@ -70,6 +78,56 @@ If you already have the archive, place it at `data/dtd-r1.0.1.tar.gz` before run
 
 Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` for the unit tests.
 They work without the dataset.
+
+## Results
+
+The two layouts use the same grayscale inputs, neighbour count, PCA variance
+threshold and SVM search. Length counts the LBP bins before PCA. PCs counts the
+components left after refitting on 800 images.
+
+| Layout | Radii (px) | Length | PCs | C | Validation | Correct / 400 | Test |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Global | 1 | 59 | 14 | 10 | 52.50% | 231 | 57.75% |
+| Global | 2 | 59 | 16 | 10 | 53.00% | 246 | 61.50% |
+| Global | 3 | 59 | 17 | 100 | 54.00% | 226 | 56.50% |
+| Global | 1, 2, 3 | 177 | 22 | 10 | 57.25% | 248 | 62.00% |
+| 2 × 2 grid | 1 | 236 | 32 | 10 | 53.75% | 247 | 61.75% |
+| 2 × 2 grid | 2 | 236 | 41 | 10 | 55.25% | 252 | 63.00% |
+| 2 × 2 grid | 3 | 236 | 47 | 100 | 55.50% | 247 | 61.75% |
+| **2 × 2 grid** | **1, 2, 3** | **708** | **57** | **100** | **61.75%** | **256** | **64.00%** |
+
+![Test accuracy at each radius and with all three combined](results/accuracy.png)
+
+Keeping four regions added eight correct predictions over the global multi-scale
+histogram. Combining the three radii added four correct predictions over the R = 2
+grid while tripling the input length. A single split leaves uncertainty about how
+often such a small gain would recur.
+
+**Class recall.** Cracked, knitted and zigzagged tied at 30/40 (75%). The model
+recognised 15/40 honeycombed photos (37.5%). It called nine *bubbly* and four
+*polka-dotted*. The repeated light centres in the two errors above resemble small
+circles. A radius of three pixels may miss the full outline of a hexagonal cell.
+The [confusion matrix](results/confusion.png) shows the rest of the errors.
+
+The [validation sweep](results/validation.csv) records all 24 fits. The
+[metrics](results/metrics.csv) can be checked against [individual predictions](results/predictions.csv).
+The [per-class counts](results/per_class.csv), [confusion table](results/confusion.csv)
+and [example filenames](results/examples.csv) refer to the validation-selected grid.
+
+## Single-image demo
+
+After running the preparation and training commands, try a correct prediction
+and a failure from the held-out set.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.predict data/dtd/images/cracked/cracked_0004.jpg
+.\.venv\Scripts\python.exe -m src.predict data/dtd/images/honeycombed/honeycombed_0084.jpg
+```
+
+The first returns `cracked`. The second returns `bubbly`. To try another photo,
+replace the path. The classifier must choose one of the ten labels even for a
+photo outside these categories. It refits from local training and validation
+features each time, so no model download is needed.
 
 ## Sources and assistance
 
