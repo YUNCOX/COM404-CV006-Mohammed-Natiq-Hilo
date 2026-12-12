@@ -1,0 +1,11 @@
+label,correct,total,recall_pct
+bubbly,25,40,62.5
+chequered,27,40,67.5
+cracked,30,40,75.0
+fibrous,26,40,65.0
+honeycombed,15,40,37.5
+knitted,30,40,75.0
+marbled,19,40,47.5
+polka-dotted,29,40,72.5
+striped,25,40,62.5
+zigzagged,30,40,75.0

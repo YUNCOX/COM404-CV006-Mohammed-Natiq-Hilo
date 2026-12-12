@@ -1,0 +1,6 @@
+image,truth,predicted
+cracked/cracked_0004.jpg,cracked,cracked
+knitted/knitted_0023.jpg,knitted,knitted
+zigzagged/zigzagged_0008.jpg,zigzagged,zigzagged
+honeycombed/honeycombed_0084.jpg,honeycombed,bubbly
+honeycombed/honeycombed_0075.jpg,honeycombed,polka-dotted

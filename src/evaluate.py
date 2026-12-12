@@ -47,8 +47,9 @@ def main():
              recall_pct=round(100 * recall[i], 2))
         for i, label in enumerate(CLASSES)
     ])
-    best, worst = CLASSES[np.argmax(recall)], CLASSES[np.argmin(recall)]
-    print(f"Validation choice: {winner}. Highest recall: {best}. Lowest: {worst}.")
+    best = [label for label, score in zip(CLASSES, recall) if score == recall.max()]
+    worst = CLASSES[np.argmin(recall)]
+    print(f"Validation choice: {winner}. Highest recall: {', '.join(best)}. Lowest: {worst}.")
     comparison(rows)
     confusion_plot(matrix, winner)
     shown = examples(names, truth, pred, best, worst)

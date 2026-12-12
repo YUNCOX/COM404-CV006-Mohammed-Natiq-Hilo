@@ -33,7 +33,8 @@ def comparison(rows):
     ]:
         scores = [r["test_pct"] for r in rows if r["variant"].startswith(layout)]
         bars = ax.bar(x + offset, scores, 0.34, label=label, color=color)
-        ax.bar_label(bars, fmt="%.2f%%", padding=4, fontsize=10)
+        ax.bar_label(bars, fmt="%.2f%%", padding=4, fontsize=10,
+                     bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
     ax.set_xticks(x, ["R = 1", "R = 2", "R = 3", "R = 1 + 2 + 3"])
     ax.set_ylim(0, 100)
     ax.set_ylabel("Test accuracy (%)", labelpad=10)
@@ -67,14 +68,14 @@ def confusion_plot(matrix, winner):
 
 def examples(names, truth, pred, best, worst):
     # Show successes and, where available, two different mistakes for the weakest label.
-    good = np.flatnonzero((truth == best) & (pred == best))[:2]
+    good = [np.flatnonzero((truth == label) & (pred == label))[0] for label in best]
     errors = np.flatnonzero((truth == worst) & (pred != truth))
     common = Counter(pred[errors]).most_common(2)
     bad = [next(i for i in errors if pred[i] == label) for label, _ in common]
     if len(bad) < 2:
         bad.extend(i for i in np.flatnonzero(truth == worst) if i not in bad)
     chosen = [*good, *bad[:2]]
-    fig, axes = plt.subplots(1, len(chosen), figsize=(10.8, 3.1))
+    fig, axes = plt.subplots(1, len(chosen), figsize=(3.15 * len(chosen), 3.4))
     fig.subplots_adjust(wspace=0.09)
     shown = []
     for ax, i in zip(axes, chosen):
@@ -82,7 +83,7 @@ def examples(names, truth, pred, best, worst):
             ax.imshow(ImageOps.fit(image.convert("RGB"), (SIZE, SIZE)))
         ax.set_title(f"True: {truth[i]}", weight="bold", pad=9)
         color = TEAL if truth[i] == pred[i] else RUST
-        ax.set_xlabel(f"Predicted: {pred[i]}", color=color, labelpad=8)
+        ax.set_xlabel(f"Predicted: {pred[i]}", fontsize=10.5, color=color, labelpad=8)
         ax.set_xticks([])
         ax.set_yticks([])
         ax.spines[:].set_visible(False)
