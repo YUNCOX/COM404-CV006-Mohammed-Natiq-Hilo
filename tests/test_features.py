@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+from skimage.feature import local_binary_pattern
 
 from data.download import CLASSES, SPLITS
 from src.features import describe, design_matrix, variants
@@ -8,6 +9,28 @@ from src.prepare_data import check_pixels, check_splits
 
 
 class FeatureTests(unittest.TestCase):
+    def test_u2_separates_rotations_and_pools_nonuniform_patterns(self):
+        # Exercise all 256 eight-bit words. At R=3 each sample lands in
+        # its own patch, including the bilinearly interpolated diagonals.
+        image = np.full((16 * 9, 16 * 9), 128, dtype=np.uint8)
+        for word in range(256):
+            y, x = np.array(divmod(word, 16)) * 9 + 4
+            for bit in range(8):
+                angle = bit * np.pi / 4
+                row = y - round(3 * np.sin(angle))
+                col = x + round(3 * np.cos(angle))
+                image[row, col] = 255 if word & (1 << bit) else 0
+        codes = local_binary_pattern(image, 8, 3, "nri_uniform")[4::9, 4::9].ravel()
+        uniform = []
+        for word, code in enumerate(codes):
+            bits = f"{word:08b}"
+            changes = sum(bits[i] != bits[i - 1] for i in range(8))
+            if changes <= 2:
+                uniform.append(code)
+            else:
+                self.assertEqual(code, 58)
+        self.assertEqual(sorted(uniform), list(range(58)))
+
     def test_constant_image_has_one_pattern_in_every_region(self):
         blocks = describe(np.full((32, 32), 80, dtype=np.uint8))
         self.assertEqual(blocks.shape, (3, 5, 59))

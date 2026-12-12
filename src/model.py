@@ -21,10 +21,10 @@ def classifier(c):
     )
 
 
-def save_table(filename, rows):
+def save_table(filename, rows, fields=None):
     RESULTS.mkdir(exist_ok=True)
     with (RESULTS / filename).open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
+        writer = csv.DictWriter(file, fieldnames=fields or list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

@@ -1,0 +1,10 @@
+stage,earlier,later,correlation
+validation,chequered/chequered_0093.jpg,chequered/chequered_0063.jpg,0.995991
+validation,chequered/chequered_0107.jpg,chequered/chequered_0063.jpg,0.990333
+validation,honeycombed/honeycombed_0166.jpg,honeycombed/honeycombed_0099.jpg,0.999609
+validation,knitted/knitted_0102.jpg,knitted/knitted_0091.jpg,0.999412
+test,chequered/chequered_0048.jpg,chequered/chequered_0045.jpg,0.999976
+test,chequered/chequered_0109.jpg,chequered/chequered_0092.jpg,0.998062
+test,chequered/chequered_0098.jpg,chequered/chequered_0100.jpg,0.999544
+test,chequered/chequered_0178.jpg,chequered/chequered_0103.jpg,0.999969
+test,honeycombed/honeycombed_0136.jpg,honeycombed/honeycombed_0126.jpg,0.999945
