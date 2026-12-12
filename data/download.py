@@ -12,8 +12,8 @@ ARCHIVE = DATA / "dtd-r1.0.1.tar.gz"
 # DTD r1.0.1 checksum from torchvision.datasets.DTD (linked in README).
 MD5 = "fff73e5086ae6bdbea199a49dfb8a4c1"
 CLASSES = (
-    "bubbly", "chequered", "cracked", "dotted", "fibrous",
-    "honeycombed", "knitted", "marbled", "striped", "zigzagged",
+    "bubbly", "chequered", "cracked", "fibrous", "honeycombed",
+    "knitted", "marbled", "polka-dotted", "striped", "zigzagged",
 )
 SPLITS = ("train", "val", "test")
 

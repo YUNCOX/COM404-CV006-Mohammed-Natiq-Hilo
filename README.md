@@ -3,7 +3,7 @@
 **Mohammed Natiq Hilo** · CV-006 · COM404 Computer Vision · Morning study<br>
 Al-Farabi University · Department of Computer Engineering · 2026–2027
 
-An image search tool needs words like *cracked*, *dotted* and *striped* to index photos.
+An image search tool needs words like *cracked*, *polka-dotted* and *striped* to index photos.
 This experiment predicts one of ten texture labels from a grayscale image.
 The metric is top-1 accuracy on the 400 held-out images of DTD split 1.
 
@@ -15,8 +15,14 @@ contains 5,640 photographs across 47 classes. This project uses 1,200 images, wi
 `train1.txt`, `val1.txt` and `test1.txt` lists. The chosen labels cover regular patterns,
 irregular surfaces and directional textures.
 
-The classes are **bubbly**, **chequered**, **cracked**, **dotted**, **fibrous**,
-**honeycombed**, **knitted**, **marbled**, **striped** and **zigzagged**.
+The classes are **bubbly**, **chequered**, **cracked**, **fibrous**, **honeycombed**,
+**knitted**, **marbled**, **polka-dotted**, **striped** and **zigzagged**.
+
+**Split integrity.** A preliminary run used *dotted*. A pixel audit found 16 duplicate
+pairs in that class, including six test images with copies in training or validation.
+Replacing that class with *polka-dotted* kept the official lists intact for the ten
+selected classes. The comparison settings stayed fixed. Preparation checks both
+filenames and SHA-256 hashes of all 1,200 grayscale crops before model training.
 
 ## Reproduce the experiment
 

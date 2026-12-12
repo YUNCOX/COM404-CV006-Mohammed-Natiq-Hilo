@@ -4,7 +4,7 @@ import numpy as np
 
 from data.download import CLASSES, SPLITS
 from src.features import describe, design_matrix, variants
-from src.prepare_data import check_splits
+from src.prepare_data import check_pixels, check_splits
 
 
 class FeatureTests(unittest.TestCase):
@@ -36,6 +36,12 @@ class FeatureTests(unittest.TestCase):
         splits["test"][0] = splits["train"][0]
         with self.assertRaises(ValueError):
             check_splits(splits)
+
+    def test_identical_pixels_under_different_names_are_rejected(self):
+        seen = {}
+        check_pixels(["train_a.jpg"], [b"same"], seen)
+        with self.assertRaises(ValueError):
+            check_pixels(["test_b.jpg"], [b"same"], seen)
 
 
 if __name__ == "__main__":
