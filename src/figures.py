@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 
 from data.download import CLASSES
 from src.features import SIZE
-from src.prepare_data import IMAGES, RESULTS
+from src.prepare_data import IMAGES, RESULTS, dtd_input
 
 INK = "#142E43"
 TEAL = "#00796F"
@@ -79,7 +79,7 @@ def examples(names, truth, pred, best, worst):
     fig.subplots_adjust(wspace=0.09)
     shown = []
     for ax, i in zip(axes, chosen):
-        with Image.open(IMAGES / names[i]) as image:
+        with dtd_input(IMAGES / names[i]) as path, Image.open(path) as image:
             ax.imshow(ImageOps.fit(image.convert("RGB"), (SIZE, SIZE)))
         ax.set_title(f"True: {truth[i]}", weight="bold", pad=9)
         color = TEAL if truth[i] == pred[i] else RUST

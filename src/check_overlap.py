@@ -6,7 +6,7 @@ from threadpoolctl import threadpool_limits
 
 from src.features import design_matrix
 from src.model import refit, save_table, select
-from src.prepare_data import IMAGES, load
+from src.prepare_data import IMAGES, dtd_input, load
 from src.train import validation_trials
 
 
@@ -14,7 +14,7 @@ def thumbnails(names):
     """Centre and normalise 64 x 64 grayscale previews of the full photos."""
     pixels = []
     for name in names:
-        with Image.open(IMAGES / name) as image:
+        with dtd_input(IMAGES / name) as path, Image.open(path) as image:
             preview = image.convert("L").resize((64, 64), Image.Resampling.BILINEAR)
             pixels.append(np.asarray(preview, dtype=float).ravel())
     x = np.stack(pixels)

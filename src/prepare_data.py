@@ -1,8 +1,12 @@
 """Validate the official split and compute the LBP maps once per image."""
 
+import shlex
+import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from hashlib import sha256
+from zipfile import BadZipFile
 
 import numpy as np
 
@@ -15,9 +19,28 @@ RESULTS = ROOT / "results"
 IMAGES = DATA / "dtd" / "images"
 
 
+def recovery_command(module):
+    """Use the running interpreter, even if the environment isn't activated."""
+    if sys.platform == "win32":
+        return f'& "{sys.executable}" -m {module}'
+    return f"{shlex.quote(sys.executable)} -m {module}"
+
+
+@contextmanager
+def dtd_input(path):
+    """Keep the original read error and add the command to restore the file."""
+    try:
+        yield path
+    except (OSError, UnicodeError) as error:
+        error.add_note(f"Cannot read DTD input {path}. From the repository root, run\n"
+                       f"{recovery_command('data.download')}\nThen retry the failed step.")
+        raise
+
+
 def read_split(split):
     path = DATA / "dtd" / "labels" / f"{split}1.txt"
-    names = path.read_text(encoding="utf-8").splitlines()
+    with dtd_input(path):
+        names = path.read_text(encoding="utf-8").splitlines()
     return [name for name in names if name.split("/")[0] in CLASSES]
 
 
@@ -34,7 +57,8 @@ def check_splits(splits):
 
 
 def extract_one(name):
-    gray = grayscale(IMAGES / name)
+    with dtd_input(IMAGES / name) as path:
+        gray = grayscale(path)
     return describe(gray), sha256(gray.tobytes()).digest()
 
 
@@ -47,8 +71,14 @@ def check_pixels(names, digests, seen):
 
 
 def load(split):
-    with np.load(CACHE / f"{split}.npz") as data:
-        return data["features"], data["labels"], data["names"]
+    path = CACHE / f"{split}.npz"
+    try:
+        with np.load(path) as data:
+            return data["features"], data["labels"], data["names"]
+    except (OSError, ValueError, KeyError, EOFError, BadZipFile) as error:
+        error.add_note(f"Cannot read feature cache {path}. From the repository root, run\n"
+                       f"{recovery_command('src.prepare_data')}\nThen retry the failed step.")
+        raise
 
 
 def main():

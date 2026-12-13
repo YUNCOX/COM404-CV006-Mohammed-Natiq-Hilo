@@ -53,6 +53,18 @@ The downloader verifies the 625 MB Oxford archive and extracts the required imag
 If you already have the archive, place it at `data/dtd-r1.0.1.tar.gz` before running
 `data.download`. The archive, extracted files and local feature cache are ignored by Git.
 
+### Troubleshooting
+
+Run the recovery command from the repository root, then retry the failed step.
+
+| Problem | PowerShell command |
+|---|---|
+| Cannot read a split list or DTD image | `.\.venv\Scripts\python.exe -m data.download` |
+| Missing or damaged feature cache in `cache/` | `.\.venv\Scripts\python.exe -m src.prepare_data` |
+
+The downloader reuses a verified archive. For a personal photo passed to
+`src.predict`, check the file path and make sure the image opens locally.
+
 ## Method
 
 CV-006 draws on COM404 lectures 7, 9 and 11. Local binary patterns turn pixels
