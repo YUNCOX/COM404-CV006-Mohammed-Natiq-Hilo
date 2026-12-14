@@ -45,6 +45,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m src.prepare_data
 .\.venv\Scripts\python.exe -m src.train
 .\.venv\Scripts\python.exe -m src.evaluate
+.\.venv\Scripts\python.exe -m src.compare_grids
 ```
 
 On Linux or macOS, use `python3.12 -m venv .venv` and replace
@@ -128,6 +129,18 @@ The [validation sweep](results/validation.csv) records all 24 fits. The
 [metrics](results/metrics.csv) can be checked against [individual predictions](results/predictions.csv).
 The [per-class counts](results/per_class.csv), [confusion table](results/confusion.csv)
 and [example filenames](results/examples.csv) refer to the validation-selected grid.
+
+### Which textures benefited from combining radii?
+
+Run `.\.venv\Scripts\python.exe -m src.compare_grids` to rebuild the
+[per-class grid comparison](results/grid_comparison.csv) from the saved predictions.
+This step needs no image download or retraining. Each photo counts once under its true label.
+
+Both grids were right on 234 photos and wrong on 126. Only the multi-scale grid
+was right on 22, while only the radius-2 grid was right on 18. Subtracting the
+second count from the first gives `net_correct`. For *fibrous*, five corrections
+and two new mistakes gave a gain of three. For *bubbly*, one correction and three
+new mistakes meant two fewer correct predictions.
 
 ### How much do similar photographs matter?
 
