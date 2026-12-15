@@ -17,6 +17,18 @@ def grayscale(path):
         return np.asarray(square)
 
 
+def valid_codes(gray, radius):
+    """Keep only centres whose full sampling circle lies inside the image."""
+    # u2 retains orientation, unlike scikit-image's 'uniform' (riu2).
+    codes = local_binary_pattern(gray, P, radius, method="nri_uniform")
+    return codes[radius:-radius, radius:-radius].astype(np.uint8)
+
+
+def grid_cells(valid):
+    """Divide the valid map in reading order, after computing the codes."""
+    return [cell for row in np.vsplit(valid, 2) for cell in np.hsplit(row, 2)]
+
+
 def histogram(codes):
     counts = np.bincount(codes.ravel(), minlength=BINS)
     return np.sqrt(counts / counts.sum())
@@ -26,14 +38,9 @@ def describe(gray):
     """Return 3 scales x 5 regions x 59 bins. Region 0 is the whole map."""
     scales = []
     for radius in RADII:
-        # u2 retains orientation, unlike scikit-image's 'uniform' (riu2).
-        codes = local_binary_pattern(gray, P, radius, method="nri_uniform")
-        # Keep only centres whose full sampling circle lies inside the image.
-        valid = codes[radius:-radius, radius:-radius].astype(np.uint8)
+        valid = valid_codes(gray, radius)
         regions = [histogram(valid)]
-        for row in np.vsplit(valid, 2):
-            for cell in np.hsplit(row, 2):
-                regions.append(histogram(cell))
+        regions.extend(histogram(cell) for cell in grid_cells(valid))
         scales.append(regions)
     return np.asarray(scales)
 

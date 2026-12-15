@@ -11,6 +11,7 @@ The metric is top-1 accuracy on the 400 held-out images of DTD split 1.
 (256/400), up 6.25 percentage points from the single-radius global baseline.
 
 [Two-page PDF](report/report.pdf) · [Run the experiment](#reproduce-the-experiment) ·
+[LBP walkthrough](#how-one-image-becomes-708-features) ·
 [Full results](#results) · [Single-image demo](#single-image-demo)
 
 ![True labels and predictions for the three strongest classes and two honeycomb errors](results/examples.png)
@@ -94,6 +95,26 @@ into texture features, PCA reduces their dimension, and the SVM assigns a label.
 
 Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` for the unit tests.
 They work without the dataset.
+
+### How one image becomes 708 features
+
+After `data.download`, run `.\.venv\Scripts\python.exe -m src.lbp_demo` to rebuild
+this figure from `zigzagged_0088.jpg` in the official training set. It uses the
+same [feature code](src/features.py) as the experiment and needs no training.
+
+![Zigzag crop, three LBP maps, numbered quadrants and the 59 bins for the top-left quadrant at radius 3](results/lbp_demo.png)
+
+Follow one orange pixel. Each neighbour at least as bright as the centre gives a
+1, and each darker neighbour gives a 0. If the eight bits change more than twice
+around the circle, including the step back to the first bit, the pattern goes
+into bin 58. On this crop, the share of these patterns rises from 14.5% at
+radius 1 to 47.4% at radius 3.
+
+At radius 3, removing three pixels from each edge leaves a 250 × 250 map.
+The top-left cell contains 125 × 125 centres. Of these, 7,618 fall into bin 58,
+so the orange bar is `√(7,618 / 15,625) ≈ 0.698`. Reading the cells left to right,
+top to bottom at each radius gives **3 radii × 4 cells × 59 bins = 708 features**
+before PCA.
 
 ## Results
 
