@@ -10,7 +10,7 @@ The metric is top-1 accuracy on the 400 held-out images of DTD split 1.
 **Result** · The multi-scale 2 × 2 grid achieved **64.00%** test accuracy
 (256/400), up 6.25 percentage points from the single-radius global baseline.
 
-[Two-page PDF](report/report.pdf) · [Run the experiment](#reproduce-the-experiment) ·
+[Project report (PDF)](report/report.pdf) · [Run the experiment](#reproduce-the-experiment) ·
 [LBP walkthrough](#how-one-image-becomes-708-features) ·
 [Full results](#results) · [Single-image demo](#single-image-demo)
 
